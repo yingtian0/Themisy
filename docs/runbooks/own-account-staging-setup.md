@@ -28,6 +28,7 @@ Account `576770687339`, region `ap-northeast-1`. The verification user is IAM us
 | `themisy-operator` | existing IAM user | read-only verifier; runs `staging_acceptance.py`; never holds Write | policy A + probe-assume (B) |
 | `themisy-runner-base` | IAM user | Runner workload base identity; access key only in the Runner's protected file | `sts:AssumeRole` on deploy/rollback roles only |
 | `themisy-deploy-role`, `themisy-rollback-role` | roles | typed ECS operations; trusted only by `themisy-runner-base` | policy from [ecs-runner-iam.md](ecs-runner-iam.md) for one service |
+| `themisy-verify-role` | role | read-only `verify_role_arn` for `release.verify`; trusted only by `themisy-runner-base`; **no** UpdateService / PassRole | `ecs:DescribeServices`, `DescribeTaskDefinition`, `ListTasks`, `DescribeTasks` for one service ([ecs-runner-iam.md](ecs-runner-iam.md#verification-role)) |
 | `themisy-ci`, `themisy-agent` | roles | denial probes; trusted by `themisy-operator`; **no** ecs write / RegisterTaskDefinition / PassRole | `ecs:Describe*` only |
 
 Never give the Control Plane, Agent or CI the Runner key. Never print or paste keys.
@@ -83,7 +84,20 @@ Trust policy for `themisy-deploy-role` / `themisy-rollback-role` (Runner only):
   "Principal": {"AWS": "arn:aws:iam::576770687339:user/themisy-runner-base"}, "Action": "sts:AssumeRole"}]}
 ```
 
-`themisy-runner-base` policy: `sts:AssumeRole` on exactly those two role ARNs, nothing else.
+Trust policy for `themisy-verify-role` (Runner only, same shape as above):
+
+```json
+{"Version": "2012-10-17", "Statement": [{"Effect": "Allow",
+  "Principal": {"AWS": "arn:aws:iam::576770687339:user/themisy-runner-base"}, "Action": "sts:AssumeRole"}]}
+```
+
+Permission policy for `themisy-verify-role`: only the four read actions used by `ReadRuntime`
+(`ecs:DescribeServices`, `ecs:DescribeTaskDefinition`, `ecs:ListTasks`, `ecs:DescribeTasks`),
+scoped to cluster `themisy-stg` / service `themisy-stg-svc` as in the observe statements of the
+deploy/rollback policy. No `ecs:UpdateService`, no `iam:PassRole`. The target's `verify_role_arn`
+must differ from `runner_role_arn` and the Runner needs the `release.verify` capability.
+
+`themisy-runner-base` policy: `sts:AssumeRole` on exactly the deploy, rollback and verify role ARNs, nothing else.
 The deploy/rollback permission policy is the one in ecs-runner-iam.md with account
 `576770687339`, cluster `themisy-stg`, service `themisy-stg-svc`; add a PassRole statement for
 `themisy-task-exec` only, with `iam:PassedToService` = `ecs-tasks.amazonaws.com`.
