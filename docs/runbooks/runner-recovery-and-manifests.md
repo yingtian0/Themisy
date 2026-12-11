@@ -89,8 +89,28 @@ The Runner verifies version, canonical signature, issuer, tenant/group and time
 window, then pins the manifest in PostgreSQL. Every execution checks its Plan,
 Contract, Profile, Policy, Evidence, target, action and approval references.
 The file is refreshed before accepting each delivery; file errors fail closed.
+Expired entries and an empty list are not errors.
 Shared stored payloads are signature- and expiry-checked on read, not blindly
 trusted because they came from a database.
+
+### Automatic signing
+
+A Write Grant can arrive before its manifest can exist, so run one signer per
+tenant and Runner group on the approval side
+([ADR-0028](../adr/0028-manifest-provisioning-order.md)):
+
+```sh
+go run ./cmd/planmanifest -watch -tenant TENANT -runner-group GROUP \
+  -issuer https://approvals.example -kms-key-id APPROVAL_KMS_KEY \
+  -out /path/to/manifests.json
+```
+
+It signs every deploy or rollback that approved state makes dispatchable, once,
+and replaces the file atomically. The Runner waits for a missing manifest until
+the Grant expires, then reports `MANIFEST_NOT_PROVISIONED`. This is automatic
+signing of durable state, not human review. Keep the output on durable storage:
+if it is lost while operations are open, restart with a higher `-revision`.
+Monitor the signer; without it no new write happens.
 
 Increment the revision for a changed plan. Provision all steps/operations at the
 new revision before issuing new Grants. Activation of any higher revision makes

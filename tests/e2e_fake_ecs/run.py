@@ -302,13 +302,12 @@ capabilities: [release.deploy, release.rollback, release.verify]
         self.api("POST", path, {"reason": "e2e course"}, actor="approver-e2e")
         return approval["id"]
 
-    def manifest(self, run_id, revision, extra=()):
+    def start_publisher(self):
         env = dict(os.environ, THEMISY_DATABASE_URL=DB.format("themisy"))
-        done = self.run([self.path("planmanifest"), "-run", run_id, "-step", "demo-api", "-issuer", MANIFESTS,
-                         "-revision", str(revision), "-development-key-file", self.keys["manifest"].seed,
-                         "-development-key-id", "e2e-manifest", *extra], env=env)
-        # Atomic replacement, as the manifest runbook requires: the Runner may be reading.
-        os.replace(write(self.path("manifest.next"), done.stdout), self.path("manifest.json"))
+        self.spawn("planmanifest", [self.path("planmanifest"), "-watch", "-issuer", MANIFESTS,
+                   "-tenant", TENANT, "-runner-group", GROUP, "-out", self.path("manifest.json"),
+                   "-development-key-file", self.keys["manifest"].seed, "-development-key-id", "e2e-manifest"], env=env)
+
 
     def container(self, entrypoint, arguments):
         # Only fake credentials: the host's AWS configuration is not mounted.
@@ -329,21 +328,14 @@ capabilities: [release.deploy, release.rollback, release.verify]
             "-B", "/e2e/fake_datadog.py", self.path("dd.pem"), self.path("dd.key"), str(self.metric),
             "/out/datadog-calls.jsonl", "--", *runner]))
 
-    def deploy(self, name, digest, revision):
+    def deploy(self, name, digest):
+        # Both are running before any Grant exists, as in operation.
+        self.start_publisher()
+        self.start_runner()
         run_id = self.release(name, digest)["id"]
         print(name, "run", run_id)
         print(name, "approval", self.approve(run_id))
-        run = self.wait("step execution", lambda: self.step_status(run_id, ("EXECUTING",)))
-        print(name, "step", run["steps"][0]["status"])
-        self.manifest(run_id, revision)
-        if not getattr(self, "runner", None):
-            self.start_runner()
         seen = []
-        rolled, frozen = [], []
-        # The Control Plane dispatches the rollback Grant as soon as verification
-        # fails, but its manifest can only be signed afterwards. With
-        # --hold-rollback the operator freeze API holds delivery in between.
-        queried = os.path.join(self.out, "datadog-calls.jsonl")
 
         def settled():
             run = self.get_run(run_id)
@@ -351,21 +343,6 @@ capabilities: [release.deploy, release.rollback, release.verify]
             if state not in seen:
                 seen.append(state)
                 print(name, stamp(), "run", state[0], "step", state[1], flush=True)
-            if self.hold and os.path.exists(queried) and not frozen:
-                self.api("POST", f"/v1/runners/{RUNNER}:freeze", {})
-                print(name, "runner frozen", flush=True)
-                frozen.append(True)
-            if state[1] == "ROLLING_BACK" and not rolled:
-                events = self.api("GET", f"/v1/release-runs/{run_id}/events")["events"]
-                source = next(e["resource_id"] for e in events if e["action"] == "grant.issue"
-                              and e.get("details", {}).get("capability") == "release.deploy")
-                self.manifest(run_id, revision + 1, ("-capability", "release.rollback", "-source-grant", source,
-                              "-external-execution-id", run["steps"][0]["execution"]["external_execution_id"]))
-                print(name, "rollback manifest provisioned", flush=True)
-                if frozen:
-                    self.api("POST", f"/v1/runners/{RUNNER}:activate", {})
-                    print(name, "runner activated", flush=True)
-                rolled.append(True)
             return run["status"] in ("FAILED", "SUCCEEDED", "CANCELLED", "ROLLED_BACK", "PAUSED", "BLOCKED", "ESCALATED") or \
                 state[1] in ("UNKNOWN", "FAILED", "BLOCKED", "ROLLED_BACK")
         try:
@@ -393,18 +370,16 @@ capabilities: [release.deploy, release.rollback, release.verify]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True)
-    parser.add_argument("--hold-rollback", action="store_true")
     parser.add_argument("--scenario", choices=("good", "unhealthy", "metric-fail"), default="good")
     args = parser.parse_args()
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
     course = Course(out, "9.0,0.1" if args.scenario == "metric-fail" else "0.1")  # threshold is 1.0
-    course.hold = args.hold_rollback and args.scenario == "metric-fail"
     try:
         course.provision()
         course.start_stack()
         digest = fake_aws.BAD_DIGEST if args.scenario == "unhealthy" else fake_aws.DIGEST
-        course.deploy("e2e-" + args.scenario, digest, 1)
+        course.deploy("e2e-" + args.scenario, digest)
         with open(os.path.join(out, "aws-calls.jsonl")) as handle:
             calls = [json.loads(line) for line in handle]
         writes = [c for c in calls if c["operation"] == "UpdateService"]

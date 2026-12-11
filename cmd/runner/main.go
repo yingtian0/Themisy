@@ -523,7 +523,15 @@ func buildRunner(ctx context.Context, configuration settings) (*runnercore.Runne
 			if actionGrant.Action.Capability == protocol.CapabilityVerify {
 				return nil
 			}
-			return received.LoadFile(ctx, configuration.Manifests.File)
+			if err := received.LoadFile(ctx, configuration.Manifests.File); err != nil {
+				return err
+			}
+			// A recorded operation is replayed from the Journal and never waits.
+			// Journal failures are refused by Execute.
+			if _, err := journal.GetRunnerAction(ctx, actionGrant.TenantID, actionGrant.RunnerGroup, actionGrant.Nonce); !errors.Is(err, store.ErrNotFound) {
+				return nil
+			}
+			return received.Provisioned(ctx, actionGrant)
 		},
 	}
 	if configuration.Mode == "production" {
