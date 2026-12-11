@@ -11,6 +11,10 @@ Commit `b12a35fb06e0ba0e2b53c0c3dc72abb20d742b64`. All 12 make targets in
 reported 1247 passing test results, none failed or skipped. Full logs are kept
 outside the repository. `test-localstack-sts` was not run.
 
+After the observation fix, commit `95e7701c5fc4d8ab377f07356149cb014d65ddc7`
+passed the same targets ([results](tests-after-fix/results.tsv),
+[environment](tests-after-fix/environment.txt)) and 1248 uncached test results.
+
 ## 2. Emulated AWS and Datadog
 
 Real Control Plane, Runner, PostgreSQL and Temporal with
@@ -23,17 +27,24 @@ header identity and synthetic Context.
 | [unhealthy-image](emulated/unhealthy-image/) | Deploy `UNKNOWN`, repeated read-only reconciliation, no rollback; run did not finish | 1 |
 | [metric-fail](emulated/metric-fail/) | Verification `FAIL`; rollback Grant refused (`HASH_MISMATCH`); step stayed `ROLLING_BACK` | 1 |
 | [metric-fail-held-rollback](emulated/metric-fail-held-rollback/) | Rollback executed with the rollback role; run ended `ESCALATED` | 2 (deploy, rollback) |
+| [rollback-recovered](emulated/rollback-recovered/) | After the fix: verification `FAIL`, held rollback, rollback observed `PASS`; step `ROLLED_BACK`, run `FAILED` | 2 (deploy, rollback) |
 
+The four courses above it were recorded before the fix.
 `unhealthy-image` was recorded with an earlier script revision (5 minute window,
 no fake Datadog).
 
-### Open findings (not yet diagnosed as product defects)
+### Findings
 
-1. The rollback Grant is dispatched as soon as verification fails, while its
-   signed manifest can only be produced afterwards. Without holding the Runner
-   (operator freeze) the Grant was refused.
-2. After a successful rollback, post-rollback verification failed with
-   `verified deployment observation unavailable` and the run escalated.
+1. **Fixed** (`094a3e8`): after a successful rollback no observation could be
+   requested. The verify Grant copied its source including the compensation
+   permission, which signing rejects, so the run ended `ESCALATED`. Regression
+   test: `TestSignedObservationFlowVerifiesCompensatedRollback`.
+2. **Open:** the rollback Grant is dispatched as soon as verification fails,
+   while its signed manifest can only be produced afterwards. Without holding
+   the Runner (operator freeze) the Grant is refused and the step stays
+   `ROLLING_BACK`. This needs a design decision.
+3. **Open, minor:** a manifest load failure is reported by the Runner transport
+   as `INVALID_GRANT_SIGNATURE`.
 
 ## 3. Real AWS, single staging account (2026-11-14, partial)
 
