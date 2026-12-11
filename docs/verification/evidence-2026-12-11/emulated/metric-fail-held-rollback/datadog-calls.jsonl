@@ -1,0 +1,1 @@
+{"at": 1796968802, "path": "/api/v1/query", "query": "max:demo.error_rate{env:staging}", "from": "1796968742", "to": "1796968802", "value": 9.0}
