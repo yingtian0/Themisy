@@ -307,7 +307,8 @@ capabilities: [release.deploy, release.rollback, release.verify]
         done = self.run([self.path("planmanifest"), "-run", run_id, "-step", "demo-api", "-issuer", MANIFESTS,
                          "-revision", str(revision), "-development-key-file", self.keys["manifest"].seed,
                          "-development-key-id", "e2e-manifest", *extra], env=env)
-        write(self.path("manifest.json"), done.stdout)
+        # Atomic replacement, as the manifest runbook requires: the Runner may be reading.
+        os.replace(write(self.path("manifest.next"), done.stdout), self.path("manifest.json"))
 
     def container(self, entrypoint, arguments):
         # Only fake credentials: the host's AWS configuration is not mounted.
@@ -397,7 +398,7 @@ def main():
     args = parser.parse_args()
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
-    course = Course(out, 9.0 if args.scenario == "metric-fail" else 0.1)  # threshold is 1.0
+    course = Course(out, "9.0,0.1" if args.scenario == "metric-fail" else "0.1")  # threshold is 1.0
     course.hold = args.hold_rollback and args.scenario == "metric-fail"
     try:
         course.provision()

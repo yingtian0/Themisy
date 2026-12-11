@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Runs inside the Runner's container: a fake api.datadoghq.com, then the Runner.
 
-NOT Datadog. It returns one fresh point with a fixed value and checks no keys.
-Usage: fake_datadog.py CERT KEY VALUE LOG -- RUNNER_COMMAND...
+NOT Datadog. It returns one fresh point and checks no keys. VALUES is comma separated: one
+per query, the last one repeating (e.g. 9.0,0.1 = breach, then recovery).
+Usage: fake_datadog.py CERT KEY VALUES LOG -- RUNNER_COMMAND...
 """
 import json
 import signal
@@ -16,7 +17,8 @@ from urllib.parse import parse_qs, urlparse
 
 
 def main():
-    cert, key, value, log = sys.argv[1:5]
+    cert, key, values, log = sys.argv[1:5]
+    remaining = [float(item) for item in values.split(",")]
     command = sys.argv[sys.argv.index("--") + 1:]
 
     class Handler(BaseHTTPRequestHandler):
@@ -26,12 +28,13 @@ def main():
         def do_GET(self):
             url = urlparse(self.path)
             query = parse_qs(url.query)
+            value = remaining.pop(0) if len(remaining) > 1 else remaining[0]
             until = min(int(query["to"][0]), int(time.time()))
             sample = max(int(query["from"][0]), until - 5)
-            payload = json.dumps({"status": "ok", "series": [{"pointlist": [[sample * 1000, float(value)]]}]}).encode()
+            payload = json.dumps({"status": "ok", "series": [{"pointlist": [[sample * 1000, value]]}]}).encode()
             with open(log, "a") as handle:
                 handle.write(json.dumps({"at": int(time.time()), "path": url.path, "query": query["query"][0],
-                                         "from": query["from"][0], "to": query["to"][0], "value": float(value)}) + "\n")
+                                         "from": query["from"][0], "to": query["to"][0], "value": value}) + "\n")
             time.sleep(4)  # gives the course time to freeze the Runner before it reports
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
