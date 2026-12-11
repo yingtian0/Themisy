@@ -1,0 +1,8 @@
+e2e-unhealthy run run_8b8f5b8ff6efdf901d936dde
+self-approval refused: : 403 {"error":"approval rejected: requester cannot approve their own release"}
+e2e-unhealthy approval approval_8d104ea07abba609fd322f83
+e2e-unhealthy step EXECUTING
+e2e-unhealthy 2026-12-11T00:24:35Z run RUNNING step EXECUTING
+e2e-unhealthy timed out waiting for settled run: None
+e2e-unhealthy final run RUNNING step EXECUTING
+UpdateService calls: 1 ['FAKE-fake-deploy']

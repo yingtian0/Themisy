@@ -8,7 +8,7 @@
 
 ## 準備
 
-Go 1.26.10以降をインストールし、このガイドを含むcheckoutを使います。リポジトリのルートでCLIをビルドします。
+Go 1.26.12以降をインストールし、このガイドを含むcheckoutを使います。リポジトリのルートでCLIをビルドします。
 
 ```bash
 go build -o /tmp/themisyctl ./cmd/themisyctl

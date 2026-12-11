@@ -55,6 +55,9 @@ func (g *Grants) VerifyDeployment(ctx context.Context, d executor.Deployment, in
 	request.GrantID = newID("observation")
 	request.Nonce = newID("observation_nonce")
 	request.Signature = protocol.Signature{}
+	// A rollback source carries a one-time write permission that only a rollback
+	// Grant may hold; the read-only observation must not inherit it.
+	request.Compensation = nil
 	request.Action = protocol.Action{Capability: protocol.CapabilityVerify, ArtifactDigest: source.Grant.Action.ArtifactDigest, ExternalExecutionID: d.ExternalID, SourceGrantID: source.Grant.GrantID, SourceNonce: source.Grant.Nonce, SourceExternalExecutionID: source.Grant.Action.ExternalExecutionID, SourceRequestHash: sourceHash, SourceIdempotencyKey: source.Grant.IdempotencyKey, SourceCapability: source.Grant.Action.Capability, VerificationFrom: from.Format(time.RFC3339Nano), VerificationTo: to.Format(time.RFC3339Nano)}
 	request.IdempotencyKey = "observation/" + sourceHash + "/" + to.Format(time.RFC3339Nano)
 	request.IssuedAt = now

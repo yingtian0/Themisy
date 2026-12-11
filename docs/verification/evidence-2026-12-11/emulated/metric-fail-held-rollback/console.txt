@@ -1,0 +1,14 @@
+e2e-metric-fail run run_30b042aa2ee5691987698ee6
+self-approval refused: : 403 {"error":"approval rejected: requester cannot approve their own release"}
+e2e-metric-fail approval approval_66f92368dfd32422f18afdf7
+e2e-metric-fail step EXECUTING
+e2e-metric-fail 2026-12-11T05:59:01Z run RUNNING step EXECUTING
+e2e-metric-fail 2026-12-11T05:59:02Z run RUNNING step VERIFYING
+e2e-metric-fail runner frozen
+e2e-metric-fail 2026-12-11T06:00:07Z run RUNNING step ROLLING_BACK
+e2e-metric-fail rollback manifest provisioned
+e2e-metric-fail runner activated
+e2e-metric-fail 2026-12-11T06:01:10Z run ESCALATED step ESCALATED
+e2e-metric-fail timed out waiting for settled run: None
+e2e-metric-fail final run ESCALATED step ESCALATED
+UpdateService calls: 2 ['FAKE-fake-deploy', 'FAKE-fake-rollback']

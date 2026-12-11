@@ -1,0 +1,478 @@
+{
+  "events": [
+    {
+      "id": "audit_506f47abcf934034ec0fbef0",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "user",
+      "actor_id": "user-e2e",
+      "delegated_by": "user-e2e",
+      "action": "release.start",
+      "resource_type": "release_run",
+      "resource_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "result": "ACCEPTED",
+      "details": {
+        "plan_hash": "sha256:925eb67571242a57910021bab788967f520c106ec5ee75e186b47463c79914cf",
+        "workflow_id": "run_51bfd5e7bcb1aa9b88932d5c"
+      },
+      "timestamp": "2026-12-11T15:06:44.004048+09:00"
+    },
+    {
+      "id": "audit_7f74cd26290e836a12bbf774",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "temporal",
+      "delegated_by": "user-e2e",
+      "action": "release.workflow.start",
+      "resource_type": "release_run",
+      "resource_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "result": "RUNNING",
+      "timestamp": "2026-12-11T15:06:44.015679+09:00"
+    },
+    {
+      "id": "audit_435a051cb6510c85f6447821",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "policy-engine",
+      "delegated_by": "user-e2e",
+      "action": "policy.evaluate",
+      "resource_type": "release_step",
+      "resource_id": "demo-api",
+      "result": "REQUIRE_APPROVAL",
+      "details": {
+        "input_hash": "sha256:af8998b5674b47ea41636db90d55c30f44211f2212b99e58fd88ec651f324857",
+        "reason_code": "MISSING_APPROVAL_PROOF"
+      },
+      "timestamp": "2026-12-11T15:06:44.043212+09:00"
+    },
+    {
+      "id": "audit_b25345a0fa771beab736fad9",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "policy-engine",
+      "delegated_by": "user-e2e",
+      "action": "approval.request",
+      "resource_type": "approval",
+      "resource_id": "approval_8e6eba805256008171f7b095",
+      "result": "PENDING",
+      "timestamp": "2026-12-11T15:06:44.053855+09:00"
+    },
+    {
+      "id": "audit_b943560bf9564645fe2b810b",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "user",
+      "actor_id": "approver-e2e",
+      "delegated_by": "user-e2e",
+      "action": "approval.decide",
+      "resource_type": "approval",
+      "resource_id": "approval_8e6eba805256008171f7b095",
+      "result": "APPROVED",
+      "timestamp": "2026-12-11T15:06:45.042752+09:00"
+    },
+    {
+      "id": "audit_c8b7a2fbd16af50224113923",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "scheduler",
+      "delegated_by": "scheduler",
+      "action": "schedule.acquire",
+      "resource_type": "release_step",
+      "resource_id": "demo-api",
+      "result": "REQUESTED",
+      "details": {
+        "fence": 1,
+        "reason": "SCHEDULE_RESERVED"
+      },
+      "timestamp": "2026-12-11T15:06:45.08035+09:00"
+    },
+    {
+      "id": "audit_8e13bf7ba33df38776648e05",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "scheduler",
+      "delegated_by": "user-e2e",
+      "action": "schedule.admit",
+      "resource_type": "release_step",
+      "resource_id": "demo-api",
+      "result": "AUTHORIZED",
+      "details": {
+        "environment": "staging",
+        "fence": 1,
+        "operation_key": "run_51bfd5e7bcb1aa9b88932d5c/staging/demo-api/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "reason": "WRITE_ADMITTED",
+        "tenant": "tenant-e2e"
+      },
+      "timestamp": "2026-12-11T15:06:45.117243+09:00"
+    },
+    {
+      "id": "audit_15c322a4132f33d6e0c8dd36",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "agent",
+      "actor_id": "agent-e2e",
+      "delegated_by": "user-e2e",
+      "action": "deployment.reserve",
+      "resource_type": "service",
+      "resource_id": "demo-api",
+      "result": "AUTHORIZED",
+      "details": {
+        "adapter": "runner",
+        "idempotency_key": "run_51bfd5e7bcb1aa9b88932d5c/staging/demo-api/sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "timestamp": "2026-12-11T15:06:45.117243+09:00"
+    },
+    {
+      "id": "audit_0f2ace56ca2d771760a2130f",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "grant-issuer",
+      "delegated_by": "user-e2e",
+      "action": "grant.issue",
+      "resource_type": "action_grant",
+      "resource_id": "grant_4ba010a916b3df1556954031",
+      "result": "AUTHORIZED",
+      "details": {
+        "capability": "release.deploy",
+        "final_policy_decision": {
+          "decision": "ALLOW",
+          "input_hash": "sha256:a0726672a077b51bf411f1768518c0dea4c313b628a7fac7a8b895d50493749d",
+          "policy_hash": "sha256:ce5958ed5607b33e51a88ccd8a72bb67816344466332ac33ae400dbd16aa134f",
+          "policy_version": "embedded-baseline-v1",
+          "reasons": [
+            "POLICY_ALLOW"
+          ]
+        },
+        "plan_hash": "sha256:925eb67571242a57910021bab788967f520c106ec5ee75e186b47463c79914cf",
+        "policy_hash": "sha256:ce5958ed5607b33e51a88ccd8a72bb67816344466332ac33ae400dbd16aa134f",
+        "policy_input_hash": "sha256:a0726672a077b51bf411f1768518c0dea4c313b628a7fac7a8b895d50493749d",
+        "run_state_version": 6,
+        "runner_group": "staging-ap-northeast-1",
+        "step_id": "demo-api"
+      },
+      "timestamp": "2026-12-11T15:06:45.120536+09:00"
+    },
+    {
+      "id": "grant-result/eEJyZ6vXtmykFJInqXQJ-bSiXNrmPLNmPo1EEf-hsyM",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.dispatch",
+      "resource_type": "action_grant",
+      "resource_id": "grant_4ba010a916b3df1556954031",
+      "result": "DELIVERED",
+      "details": {
+        "runner_group": "staging-ap-northeast-1"
+      },
+      "timestamp": "2026-12-11T15:06:47.222575+09:00"
+    },
+    {
+      "id": "grant-result/Ici1XhaXHRll5WaSKFEFO23rf_Ao-_FwzLq8xYsLfhw",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.ack",
+      "resource_type": "action_grant",
+      "resource_id": "grant_4ba010a916b3df1556954031",
+      "result": "ACKED",
+      "timestamp": "2026-12-11T15:06:47.225423+09:00"
+    },
+    {
+      "id": "grant-result/i7pHVu0ZsRKQn1CT_JReUO9uTILG4doQSZfBfEHKB8M",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.result",
+      "resource_type": "action_grant",
+      "resource_id": "grant_4ba010a916b3df1556954031",
+      "result": "SUCCEEDED",
+      "details": {
+        "external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+        "reason_code": "",
+        "signed_report": {
+          "request_hash": "sha256:d5392178ff755425791f28e2f8a178a594e555776f51ae7ab9c50b92c5d56ca1",
+          "result": {
+            "completed_at": "2026-12-11T06:06:47.248494801Z",
+            "external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+            "grant_id": "grant_4ba010a916b3df1556954031",
+            "protocol_version": "themisy.protocol/v1alpha1",
+            "run_id": "run_51bfd5e7bcb1aa9b88932d5c",
+            "signature": {
+              "algorithm": "",
+              "key_id": "",
+              "value": ""
+            },
+            "status": "SUCCEEDED",
+            "step_id": "demo-api"
+          },
+          "runner_group": "staging-ap-northeast-1",
+          "runner_id": "runner-e2e-1",
+          "signature": {
+            "algorithm": "Ed25519",
+            "key_id": "e2e-result",
+            "value": "GQJQBagMcjZzZ5h5q9w601unZPsgCny8PsStdUeCinT8qEgj66k9k9PnHUIb3KUIJdf5lRDSDVZp1m-o5Uf0Ag"
+          },
+          "tenant_id": "tenant-e2e",
+          "version": "themisy.result-report/v2"
+        },
+        "step_id": "demo-api"
+      },
+      "timestamp": "2026-12-11T15:06:47.253329+09:00"
+    },
+    {
+      "id": "audit_e49a97a91d1e4f54c322ea72",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "workflow-worker",
+      "delegated_by": "user-e2e",
+      "action": "deployment.result",
+      "resource_type": "service",
+      "resource_id": "demo-api",
+      "result": "SUCCEEDED",
+      "details": {
+        "external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568"
+      },
+      "timestamp": "2026-12-11T15:06:47.324618+09:00"
+    },
+    {
+      "id": "grant-result/jXjbGlhaRILD_LddbGtvkYQ907psqFdbPPF8TGVxEnA",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.reconcile",
+      "resource_type": "action_grant",
+      "resource_id": "grant_4ba010a916b3df1556954031",
+      "result": "RECONCILED",
+      "details": {
+        "observed_status": "SUCCEEDED",
+        "previous_status": "SUCCEEDED",
+        "reported_external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+        "reported_result_status": "SUCCEEDED",
+        "signed_report": {
+          "request_hash": "sha256:d5392178ff755425791f28e2f8a178a594e555776f51ae7ab9c50b92c5d56ca1",
+          "result": {
+            "completed_at": "2026-12-11T06:06:47.248494801Z",
+            "external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+            "grant_id": "grant_4ba010a916b3df1556954031",
+            "protocol_version": "themisy.protocol/v1alpha1",
+            "run_id": "run_51bfd5e7bcb1aa9b88932d5c",
+            "signature": {
+              "algorithm": "",
+              "key_id": "",
+              "value": ""
+            },
+            "status": "SUCCEEDED",
+            "step_id": "demo-api"
+          },
+          "runner_group": "staging-ap-northeast-1",
+          "runner_id": "runner-e2e-1",
+          "signature": {
+            "algorithm": "Ed25519",
+            "key_id": "e2e-result",
+            "value": "GQJQBagMcjZzZ5h5q9w601unZPsgCny8PsStdUeCinT8qEgj66k9k9PnHUIb3KUIJdf5lRDSDVZp1m-o5Uf0Ag"
+          },
+          "tenant_id": "tenant-e2e",
+          "version": "themisy.result-report/v2"
+        },
+        "stored_external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+        "stored_result_status": "SUCCEEDED"
+      },
+      "timestamp": "2026-12-11T15:07:17.253737+09:00"
+    },
+    {
+      "id": "audit_f313c657b734a3d0db36476a",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "observation-requester",
+      "action": "verification.request",
+      "resource_type": "runtime_observation",
+      "resource_id": "observation_bf6b392f20f41b479f094ce9",
+      "result": "REQUESTED",
+      "details": {
+        "source_grant_id": "grant_4ba010a916b3df1556954031",
+        "window_from": "2026-12-11T06:06:47.248494801Z",
+        "window_to": "2026-12-11T06:07:47.248494801Z"
+      },
+      "timestamp": "2026-12-11T15:07:47.36813+09:00"
+    },
+    {
+      "id": "grant-result/Dxx2M4iLLWaWwlzKMnXIZlfjjbEVHyg1UJs0IdhcK3g",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.dispatch",
+      "resource_type": "action_grant",
+      "resource_id": "observation_bf6b392f20f41b479f094ce9",
+      "result": "DELIVERED",
+      "details": {
+        "runner_group": "staging-ap-northeast-1"
+      },
+      "timestamp": "2026-12-11T15:07:47.377777+09:00"
+    },
+    {
+      "id": "grant-result/RMs0kOX802t1rdwGMmfiiRkPp2OqlgK7widKKz_1Alo",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.ack",
+      "resource_type": "action_grant",
+      "resource_id": "observation_bf6b392f20f41b479f094ce9",
+      "result": "ACKED",
+      "timestamp": "2026-12-11T15:07:47.381975+09:00"
+    },
+    {
+      "id": "grant-result/eXfdmp0GzH64AAV53arcID21JGKeO5ynxTa6hwAtlwk",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "runner",
+      "actor_id": "runner-e2e-1",
+      "action": "grant.result",
+      "resource_type": "action_grant",
+      "resource_id": "observation_bf6b392f20f41b479f094ce9",
+      "result": "SUCCEEDED",
+      "details": {
+        "external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+        "reason_code": "",
+        "signed_report": {
+          "request_hash": "sha256:94b6e00b8ea1f99c514c206fae0ae436284b2194e0b4f1d81afeeae84d480183",
+          "result": {
+            "completed_at": "2026-12-11T06:07:51.459355303Z",
+            "evidence": {
+              "adapter_version": "themisy.observation/v1",
+              "evidence_hash": "sha256:2c8a60bb8bf7ceac38e6ef36417995ab68eb16a0c0ea7692a7e885d31e976f3b",
+              "observed_at": "2026-12-11T06:07:51.459047345Z",
+              "observed_value": 0.1,
+              "query": "max:demo.error_rate{env:staging}",
+              "query_hash": "sha256:aff279c7820b47b7f79090712a4260a7e7153cf89dc8886e8dbb5fbe018dfd19",
+              "reason_code": "THRESHOLD_MET",
+              "sampled_at": "2026-12-11T06:07:42Z",
+              "source": "ecs+datadog",
+              "status": "PASS",
+              "threshold": 1,
+              "window": {
+                "from": "2026-12-11T06:06:47.248494801Z",
+                "to": "2026-12-11T06:07:47.248494801Z"
+              }
+            },
+            "evidence_hash": "sha256:2c8a60bb8bf7ceac38e6ef36417995ab68eb16a0c0ea7692a7e885d31e976f3b",
+            "external_execution_id": "ecs:sha256:8e9501e87da584f402857af39678bd1fc0f41bbadf22d4e9f8eec47b85fd3568",
+            "grant_id": "observation_bf6b392f20f41b479f094ce9",
+            "health": {
+              "adapter_version": "datadog-metrics-v1/v1",
+              "evidence_hash": "sha256:da8ff4f85f5e0590ea6ff697544b00929193532c66e487a413b4e7218c3dd905",
+              "observed_at": "2026-12-11T06:07:51.459047345Z",
+              "observed_value": 0.1,
+              "query": "max:demo.error_rate{env:staging}",
+              "query_hash": "sha256:db925947342bad1fea17774dae36f3607e753b672f71aa20e69f7de5b450cb81",
+              "reason_code": "THRESHOLD_MET",
+              "sampled_at": "2026-12-11T06:07:42Z",
+              "source": "datadog",
+              "status": "PASS",
+              "threshold": 1,
+              "window": {
+                "from": "2026-12-11T06:06:47.248494801Z",
+                "to": "2026-12-11T06:07:47.248494801Z"
+              }
+            },
+            "protocol_version": "themisy.protocol/v1alpha1",
+            "run_id": "run_51bfd5e7bcb1aa9b88932d5c",
+            "runtime": {
+              "adapter_version": "aws-ecs/v1alpha1",
+              "container_digests": {
+                "app": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              },
+              "container_set_hash": "sha256:6ec31f13a91ba3cdd61371e884a2b22140b99e7a6b0d55fad8e63bb5dbf3496b",
+              "definition_hash": "sha256:f2c49fb21cc8ed0d1c759046afc150f240938d7b683fddd4fde5ff1ac086ce61",
+              "hash": "sha256:da645cc2b9e6047398d6bb2c76a84cf22a0506905bdc6a7c56bdc7a633fbb9f5",
+              "observed_at": "2026-12-11T06:07:47.403899926Z",
+              "operation": "deploy",
+              "reason_code": "RUNTIME_CONFIRMED",
+              "request_hash": "sha256:92cb7a72ccb774db1c4cdb5db4dbf634dd0205b3bbc58aea91c88f619d48ea6d",
+              "schema_version": "themisy.ecs-runtime/v1alpha1",
+              "status": "PASS",
+              "summary": {
+                "desired_count": 1,
+                "pending_count": 0,
+                "rollout_state": "COMPLETED",
+                "running_count": 1,
+                "task_count": 1
+              },
+              "target": {
+                "environment": "staging",
+                "service": "demo-api"
+              }
+            },
+            "signature": {
+              "algorithm": "",
+              "key_id": "",
+              "value": ""
+            },
+            "status": "SUCCEEDED",
+            "step_id": "demo-api"
+          },
+          "runner_group": "staging-ap-northeast-1",
+          "runner_id": "runner-e2e-1",
+          "signature": {
+            "algorithm": "Ed25519",
+            "key_id": "e2e-result",
+            "value": "sZIRoYkMGYRuT53tJvpvbKhE2WpstP4pdiKZ5749KCAD6uywtD4wNrvMqXWiZXqNFUeRvqrpSLj7oG71TSDPCw"
+          },
+          "tenant_id": "tenant-e2e",
+          "version": "themisy.result-report/v2"
+        },
+        "step_id": "demo-api"
+      },
+      "timestamp": "2026-12-11T15:07:51.468581+09:00"
+    },
+    {
+      "id": "audit_3096f38cf2845b2b38589616",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "scheduler",
+      "delegated_by": "scheduler",
+      "action": "schedule.complete",
+      "resource_type": "release_step",
+      "resource_id": "demo-api",
+      "result": "SUCCEEDED",
+      "details": {
+        "fence": 1,
+        "outcome": "SUCCEEDED",
+        "reason": "SCHEDULE_COMPLETED"
+      },
+      "timestamp": "2026-12-11T15:07:51.59522+09:00"
+    },
+    {
+      "id": "audit_155b4465a696633ff459aa5c",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "verifier",
+      "delegated_by": "user-e2e",
+      "action": "deployment.verify",
+      "resource_type": "service",
+      "resource_id": "demo-api",
+      "result": "SUCCEEDED",
+      "details": {
+        "adapter_version": "themisy.observation/v1",
+        "evidence_hash": "sha256:2c8a60bb8bf7ceac38e6ef36417995ab68eb16a0c0ea7692a7e885d31e976f3b",
+        "observed_at": "2026-12-11T06:07:51.459047345Z",
+        "observed_value": 0.1,
+        "query_hash": "sha256:aff279c7820b47b7f79090712a4260a7e7153cf89dc8886e8dbb5fbe018dfd19",
+        "reason_code": "THRESHOLD_MET",
+        "source": "ecs+datadog",
+        "status": "PASS",
+        "threshold": 1,
+        "window_from": "2026-12-11T06:06:47.248494801Z",
+        "window_to": "2026-12-11T06:07:47.248494801Z"
+      },
+      "timestamp": "2026-12-11T15:07:51.611823+09:00"
+    },
+    {
+      "id": "audit_4c38bde96381cd5f5bc5de0e",
+      "correlation_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "actor_type": "system",
+      "actor_id": "temporal",
+      "delegated_by": "user-e2e",
+      "action": "release.workflow.complete",
+      "resource_type": "release_run",
+      "resource_id": "run_51bfd5e7bcb1aa9b88932d5c",
+      "result": "SUCCEEDED",
+      "timestamp": "2026-12-11T15:07:51.634739+09:00"
+    }
+  ]
+}

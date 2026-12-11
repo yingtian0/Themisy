@@ -1,0 +1,12 @@
+{"api": "sts", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-fake-deploy", "operation": "DescribeTaskDefinition"}
+{"api": "ecs", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-fake-deploy", "operation": "UpdateService", "task_definition": "arn:aws:ecs:ap-northeast-1:111122223333:task-definition/demo-api:2"}
+{"api": "ecs", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-fake-deploy", "operation": "ListTasks"}
+{"api": "ecs", "at": "2026-12-11T05:51:21Z", "caller": "FAKE-fake-deploy", "operation": "DescribeTasks"}
+{"api": "sts", "at": "2026-12-11T05:52:21Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-verify"}
+{"api": "ecs", "at": "2026-12-11T05:52:21Z", "caller": "FAKE-fake-verify", "operation": "DescribeTaskDefinition"}
+{"api": "ecs", "at": "2026-12-11T05:52:21Z", "caller": "FAKE-fake-verify", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T05:52:21Z", "caller": "FAKE-fake-verify", "operation": "ListTasks"}
+{"api": "ecs", "at": "2026-12-11T05:52:21Z", "caller": "FAKE-fake-verify", "operation": "DescribeTasks"}

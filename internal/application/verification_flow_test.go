@@ -91,7 +91,7 @@ func (s observationFlowContext) ResolveForGrant(_ context.Context, g protocol.Ac
 		action.Capability = protocol.CapabilityRollback
 		action.ExternalExecutionID = r.Steps[1].Execution.ExternalExecutionID
 	}
-	return runnercore.PinnedContext{PlanHash: r.Plan.Hash, ContractHash: p.ContractHash, ProfileHash: p.ProfileHash, PolicyHash: r.Plan.PolicyHash, EvidenceHash: r.Plan.EvidenceHash, Target: protocol.Target{Service: "payment-api", Environment: string(r.Environment)}, Action: action, ApprovalRequired: r.Steps[1].Approval != nil}, nil
+	return runnercore.PinnedContext{Compensation: g.Compensation, AuthorizationEpoch: g.AuthorizationEpoch, AuthorizationValidUntil: g.AuthorizationValidUntil, PlanHash: r.Plan.Hash, ContractHash: p.ContractHash, ProfileHash: p.ProfileHash, PolicyHash: r.Plan.PolicyHash, EvidenceHash: r.Plan.EvidenceHash, Target: protocol.Target{Service: "payment-api", Environment: string(r.Environment)}, Action: action, ApprovalRequired: r.Steps[1].Approval != nil}, nil
 }
 
 func TestSignedObservationFlowDeployFailureRollbackAndVerification(t *testing.T) {
@@ -192,7 +192,7 @@ func testObservationFlow(t *testing.T, control store.DurableStore, journal store
 		t.Fatal(err)
 	}
 	current.Steps[1].Status = domain.StepRollingBack
-	current.Steps[1].Execution = &domain.Execution{ExternalExecutionID: deployed.ExternalID}
+	current.Steps[1].Execution = &domain.Execution{ExternalExecutionID: deployed.ExternalID, IdempotencyKey: deployed.IdempotencyKey, Status: string(store.ExecutionSucceeded)}
 	if err := control.UpdateRun(current, current.StateVersion); err != nil {
 		t.Fatal(err)
 	}

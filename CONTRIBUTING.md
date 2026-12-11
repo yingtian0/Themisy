@@ -17,7 +17,7 @@ Questions about a non-sensitive change belong on its Issue or
 [#45](https://github.com/yingtian0/Themisy/issues/45). Review/triage ownership
 and contacts are in [MAINTAINERS.md](MAINTAINERS.md); no response SLA is promised.
 
-Go 1.26.10 or later is required.
+Go 1.26.12 or later is required.
 
 ```bash
 make fmt-check

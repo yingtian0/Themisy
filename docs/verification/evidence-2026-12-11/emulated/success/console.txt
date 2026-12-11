@@ -1,0 +1,9 @@
+e2e-good run run_51bfd5e7bcb1aa9b88932d5c
+self-approval refused: : 403 {"error":"approval rejected: requester cannot approve their own release"}
+e2e-good approval approval_8e6eba805256008171f7b095
+e2e-good step EXECUTING
+e2e-good 2026-12-11T06:06:46Z run RUNNING step EXECUTING
+e2e-good 2026-12-11T06:06:47Z run RUNNING step VERIFYING
+e2e-good 2026-12-11T06:07:52Z run SUCCEEDED step SUCCEEDED
+e2e-good final run SUCCEEDED step SUCCEEDED
+UpdateService calls: 1 ['FAKE-fake-deploy']
