@@ -13,7 +13,7 @@ or production readiness. Do not submit the example output as execution authority
 
 ## Prepare
 
-Install Go 1.26.10 or later and use a checkout containing this guide. From the
+Install Go 1.26.12 or later and use a checkout containing this guide. From the
 repository root, build the CLI:
 
 ```bash
