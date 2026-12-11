@@ -5,6 +5,10 @@ Three different evidence levels. A lower level never closes a higher-level gate;
 
 ## 1. Local tests (no AWS)
 
+The commit hashes in the `environment.txt` files are those that were tested.
+DCO sign-off later rewrote them without changing any file (identical Git trees):
+`b12a35f` is now `4fbc017`, and `95e7701` is now `78db583`.
+
 Commit `b12a35fb06e0ba0e2b53c0c3dc72abb20d742b64`. All 12 make targets in
 [tests/results.tsv](tests/results.tsv) exited 0
 ([environment](tests/environment.txt)). An uncached `go test -count=1 ./...`
@@ -35,7 +39,7 @@ no fake Datadog).
 
 ### Findings
 
-1. **Fixed** (`094a3e8`): after a successful rollback no observation could be
+1. **Fixed** (`a209c94`): after a successful rollback no observation could be
    requested. The verify Grant copied its source including the compensation
    permission, which signing rejects, so the run ended `ESCALATED`. Regression
    test: `TestSignedObservationFlowVerifiesCompensatedRollback`.
