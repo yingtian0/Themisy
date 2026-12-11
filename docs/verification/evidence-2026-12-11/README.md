@@ -50,6 +50,8 @@ no fake Datadog).
    courses above started the Runner after signing; a local run with the Runner
    started first refused the Grant with no provider call and left the step
    `EXECUTING`. This needs a design decision.
+   Addressed afterwards by [ADR-0028](../../adr/0028-manifest-provisioning-order.md);
+   see the [2026-12-12 record](../evidence-2026-12-12/README.md).
 3. **Open, minor:** a manifest load failure is reported by the Runner transport
    as `INVALID_GRANT_SIGNATURE`.
 

@@ -1,0 +1,12 @@
+check	0	41s
+test-scenario	0	2s
+test-policy	0	0s
+test-signed-observation	0	11s
+test-workflow-coordinator	0	6s
+test-identity-audit	0	4s
+test-ci-observation-audit	0	4s
+test-oidc-read-api	0	3s
+test-policy-shadow-audit	0	4s
+test-runtime-observation-audit	0	3s
+test-workflow-recovery	0	398s
+test-integration	0	32s

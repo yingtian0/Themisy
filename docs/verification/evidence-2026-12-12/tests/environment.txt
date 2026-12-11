@@ -1,0 +1,6 @@
+commit: 9fc79080b03b4bdc14a36c833334399003a0754b
+dirty files:       13
+go version go1.26.12 darwin/arm64
+Docker version 29.7.2, build a7dcaa6fdb
+Fri Dec 11 16:12:33 UTC 2026
+Fri Dec 11 16:21:03 UTC 2026
