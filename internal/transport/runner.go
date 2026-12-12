@@ -314,6 +314,8 @@ type RunnerClient struct {
 	Capacity          int
 	HeartbeatInterval time.Duration
 	BeforeExecute     func(context.Context, protocol.ActionGrant) error
+	// ManifestInterval and LeaseRenewal bound the wait for a signed manifest.
+	ManifestInterval, LeaseRenewal time.Duration
 }
 
 func (c *RunnerClient) Run(ctx context.Context, executor GrantExecutor) error {
@@ -366,7 +368,12 @@ func (c *RunnerClient) RunOnce(ctx context.Context, executor GrantExecutor) (boo
 		return true, err
 	}
 	if c.BeforeExecute != nil {
-		if err := c.BeforeExecute(ctx, delivery.Grant); err != nil {
+		abandoned, err := c.awaitPreconditions(ctx, delivery)
+		if abandoned {
+			// Report nothing: the unexecuted Grant is redelivered while valid.
+			return true, err
+		}
+		if err != nil {
 			result := protocol.Result{ProtocolVersion: protocol.VersionV1Alpha1, GrantID: delivery.Grant.GrantID, RunID: delivery.Grant.RunID, StepID: delivery.Grant.StepID, Status: protocol.ResultRejected, ReasonCode: preExecutionReason(err), CompletedAt: time.Now().UTC()}
 			if submitErr := c.submitResult(ctx, delivery, result); submitErr != nil {
 				return true, submitErr
@@ -382,6 +389,41 @@ func (c *RunnerClient) RunOnce(ctx context.Context, executor GrantExecutor) (boo
 	// the outcome before discarding the local execution error.
 	_ = executeErr
 	return true, nil
+}
+
+// awaitPreconditions repeats BeforeExecute while the independently signed
+// manifest is not yet provisioned, keeping the delivery lease, until the Grant
+// can no longer be used. abandoned means stop without reporting a result.
+func (c *RunnerClient) awaitPreconditions(ctx context.Context, delivery Delivery) (abandoned bool, err error) {
+	interval, renewal := c.ManifestInterval, c.LeaseRenewal
+	if interval <= 0 {
+		interval = 2 * time.Second
+	}
+	if renewal <= 0 {
+		renewal = defaultLease / 4
+	}
+	renewed := time.Now()
+	for {
+		err = c.BeforeExecute(ctx, delivery.Grant)
+		if !errors.Is(err, runner.ErrManifestNotProvisioned) || time.Until(delivery.Grant.ExpiresAt) <= interval {
+			return false, err
+		}
+		select {
+		case <-ctx.Done():
+			return true, ctx.Err()
+		case <-time.After(interval):
+		}
+		// Freeze, drain and heartbeat loss all stop accepting.
+		if c.Runtime != nil && !c.Runtime.Accepting() {
+			return true, nil
+		}
+		if time.Since(renewed) >= renewal {
+			if err := c.ack(ctx, delivery); err != nil {
+				return true, err
+			}
+			renewed = time.Now()
+		}
+	}
 }
 
 func (c *RunnerClient) poll(ctx context.Context) (Delivery, bool, error) {
@@ -693,6 +735,8 @@ func preExecutionReason(err error) string {
 		return "WRONG_TENANT"
 	case errors.Is(err, grantvalidation.ErrExpired):
 		return "EXPIRED_GRANT"
+	case errors.Is(err, runner.ErrManifestNotProvisioned):
+		return "MANIFEST_NOT_PROVISIONED"
 	default:
 		return "INVALID_GRANT_SIGNATURE"
 	}

@@ -43,10 +43,15 @@ no fake Datadog).
    requested. The verify Grant copied its source including the compensation
    permission, which signing rejects, so the run ended `ESCALATED`. Regression
    test: `TestSignedObservationFlowVerifiesCompensatedRollback`.
-2. **Open:** the rollback Grant is dispatched as soon as verification fails,
-   while its signed manifest can only be produced afterwards. Without holding
-   the Runner (operator freeze) the Grant is refused and the step stays
-   `ROLLING_BACK`. This needs a design decision.
+2. **Open:** a Write Grant is dispatched as soon as its step becomes
+   dispatchable, while its signed manifest can only be produced from that state.
+   For rollback, without holding the Runner (operator freeze) the Grant is
+   refused and the step stays `ROLLING_BACK`. Deploy has the same ordering: the
+   courses above started the Runner after signing; a local run with the Runner
+   started first refused the Grant with no provider call and left the step
+   `EXECUTING`. This needs a design decision.
+   Addressed afterwards by [ADR-0028](../../adr/0028-manifest-provisioning-order.md);
+   see the [2026-12-12 record](../evidence-2026-12-12/README.md).
 3. **Open, minor:** a manifest load failure is reported by the Runner transport
    as `INVALID_GRANT_SIGNATURE`.
 

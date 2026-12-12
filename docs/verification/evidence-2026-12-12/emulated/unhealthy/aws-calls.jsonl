@@ -1,0 +1,47 @@
+{"api": "sts", "at": "2026-12-11T16:05:33Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:05:33Z", "caller": "FAKE-fake-deploy", "operation": "DescribeTaskDefinition"}
+{"api": "ecs", "at": "2026-12-11T16:05:33Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:05:33Z", "caller": "FAKE-fake-deploy", "operation": "UpdateService", "task_definition": "arn:aws:ecs:ap-northeast-1:111122223333:task-definition/demo-api:3"}
+{"api": "ecs", "at": "2026-12-11T16:05:33Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:06:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:06:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:06:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:06:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:06:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:06:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:07:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:07:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:07:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:07:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:07:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:07:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:08:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:08:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:08:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:08:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:08:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:08:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:09:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:09:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:09:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:09:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:09:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:09:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:10:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:10:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:10:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:10:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:10:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:10:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:11:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:11:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:11:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:11:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:11:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:11:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:12:00Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:12:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:12:00Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "sts", "at": "2026-12-11T16:12:30Z", "caller": "FAKE-base", "operation": "AssumeRole", "role": "fake-deploy"}
+{"api": "ecs", "at": "2026-12-11T16:12:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}
+{"api": "ecs", "at": "2026-12-11T16:12:30Z", "caller": "FAKE-fake-deploy", "operation": "DescribeServices"}

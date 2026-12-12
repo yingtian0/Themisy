@@ -2,6 +2,10 @@ package runner
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
 	"testing"
 	"themisy/internal/grant"
 	"themisy/internal/store"
@@ -115,4 +119,48 @@ func TestManifestAllowsMatchingApprovedPlan(t *testing.T) {
 	if f.adapter.Calls() != 1 {
 		t.Fatal("expected one write")
 	}
+}
+
+func TestManifestFileWithoutCurrentEntryIsNotProvisioned(t *testing.T) {
+	f := newRunnerFixture(t)
+	ctx := context.Background()
+	m := &ManifestContexts{Store: store.NewMemory(), Issuer: "https://approvals.example", TenantID: f.grant.TenantID, RunnerGroup: f.grant.RunnerGroup, Keys: grant.StaticKeys{"https://approvals.example\x00grant-key": f.public}, Now: func() time.Time { return f.now }}
+	p := fixtureManifest(t, f)
+	path := filepath.Join(t.TempDir(), "manifest.json")
+	load := func(manifests ...protocol.PlanManifest) error {
+		data, err := json.Marshal(append([]protocol.PlanManifest{}, manifests...))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		return m.LoadFile(ctx, path)
+	}
+	expect := func(want error) {
+		t.Helper()
+		if err := m.Provisioned(ctx, f.grant); !errors.Is(err, want) {
+			t.Fatalf("provisioned err=%v want %v", err, want)
+		}
+	}
+	if err := load(); err != nil {
+		t.Fatal(err)
+	}
+	expect(ErrManifestNotProvisioned)
+	// An expired entry is ignored, but only if it is authentic.
+	m.Now = func() time.Time { return p.ExpiresAt }
+	if err := load(p); err != nil {
+		t.Fatal(err)
+	}
+	expect(ErrManifestNotProvisioned)
+	tampered := p
+	tampered.PlanHash = testDigest("c")
+	if err := load(tampered); err == nil {
+		t.Fatal("tampered expired manifest accepted")
+	}
+	m.Now = func() time.Time { return f.now }
+	if err := load(p); err != nil {
+		t.Fatal(err)
+	}
+	expect(nil)
 }

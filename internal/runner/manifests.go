@@ -11,9 +11,14 @@ import (
 	"slices"
 	"themisy/internal/grant"
 	"themisy/internal/identity"
+	"themisy/internal/store"
 	"themisy/pkg/protocol"
 	"time"
 )
+
+// ErrManifestNotProvisioned means no manifest for the operation exists yet. It
+// is the only precondition a delivery may wait for; it never permits a Write.
+var ErrManifestNotProvisioned = errors.New("plan manifest not provisioned")
 
 type ManifestStore interface {
 	PinManifest(context.Context, protocol.PlanManifest) error
@@ -28,6 +33,24 @@ type ManifestContexts struct {
 }
 
 func (m *ManifestContexts) verify(ctx context.Context, p protocol.PlanManifest) error {
+	if err := m.authentic(ctx, p); err != nil {
+		return err
+	}
+	if now := m.now(); p.IssuedAt.After(now) || !p.ExpiresAt.After(now) {
+		return errors.New("manifest expired or not yet valid")
+	}
+	return nil
+}
+
+func (m *ManifestContexts) now() time.Time {
+	if m.Now != nil {
+		return m.Now()
+	}
+	return time.Now().UTC()
+}
+
+// authentic checks trust boundary and signature, not the time window.
+func (m *ManifestContexts) authentic(ctx context.Context, p protocol.PlanManifest) error {
 	b, err := protocol.ManifestSigningMessage(p)
 	if err != nil {
 		return err
@@ -45,13 +68,6 @@ func (m *ManifestContexts) verify(ctx context.Context, p protocol.PlanManifest) 
 	signature, err := base64.RawURLEncoding.DecodeString(p.Signature.Value)
 	if err != nil || len(key) != ed25519.PublicKeySize || !ed25519.Verify(key, b, signature) {
 		return errors.New("invalid manifest signature")
-	}
-	now := time.Now().UTC()
-	if m.Now != nil {
-		now = m.Now()
-	}
-	if p.IssuedAt.After(now) || !p.ExpiresAt.After(now) {
-		return errors.New("manifest expired or not yet valid")
 	}
 	return nil
 }
@@ -84,15 +100,22 @@ func (m *ManifestContexts) LoadFile(ctx context.Context, path string) error {
 	if err = d.Decode(&struct{}{}); err != io.EOF {
 		return errors.New("trailing manifest JSON")
 	}
-	if len(manifests) == 0 {
-		return errors.New("empty manifest bundle")
-	}
+	// An expired entry grants nothing, so it is skipped instead of blocking the
+	// other entries. Every entry must still be authentic.
+	current := manifests[:0]
 	for _, p := range manifests {
+		if err = m.authentic(ctx, p); err != nil {
+			return err
+		}
+		if !p.ExpiresAt.After(m.now()) {
+			continue
+		}
 		if err = m.verify(ctx, p); err != nil {
 			return err
 		}
+		current = append(current, p)
 	}
-	for _, p := range manifests {
+	for _, p := range current {
 		if err = m.Pin(ctx, p); err != nil {
 			return err
 		}
@@ -112,6 +135,19 @@ func (m *ManifestContexts) manifest(ctx context.Context, g protocol.ActionGrant)
 		return p, errors.New("manifest execution binding mismatch")
 	}
 	return p, m.verify(ctx, p)
+}
+
+// Provisioned reports ErrManifestNotProvisioned when the operation has no
+// current manifest. Content and signature are checked at execution.
+func (m *ManifestContexts) Provisioned(ctx context.Context, g protocol.ActionGrant) error {
+	if m.Store == nil {
+		return errors.New("manifest store unavailable")
+	}
+	_, err := m.Store.GetManifest(ctx, m.TenantID, m.RunnerGroup, g.RunID, g.StepID, g.Action.Capability)
+	if errors.Is(err, store.ErrNotFound) {
+		return ErrManifestNotProvisioned
+	}
+	return err
 }
 
 // ResolveForGrant selects an independently pinned operation (deploy/rollback).

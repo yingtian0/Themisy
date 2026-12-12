@@ -38,6 +38,8 @@ Architecture Decision Records (ADRs) capture decisions that materially affect Tr
 
 - [0027: Signed source admission](0027-signed-source-admission.md) — Proposed
 
+- [0028: Manifest provisioning order](0028-manifest-provisioning-order.md) — Proposed
+
 ## Process
 
 1. Copy the structure of an existing ADR and assign the next four-digit number.
